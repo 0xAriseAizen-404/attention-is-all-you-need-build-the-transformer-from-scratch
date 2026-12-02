@@ -130,8 +130,17 @@ def build_sinusoidal_positional_encoding(max_len, d_model):
     pe = fill_odd_indices_with_cos(pe, position, div_term)
     return pe
 
-# Step 13 - add_positional_encoding_to_embeddings (not yet solved)
-# TODO: implement
+# Step 13 - add_positional_encoding_to_embeddings
+import torch
+
+def add_positional_encoding_to_embeddings(embedded_batch, positional_encoding):
+    # TODO: add the first L rows of positional_encoding to embedded_batch and return the sum.
+    # Embedding Batch -> (batch, seq_len, d_model)
+    # Positional Encoding -> (max_len, d_model)
+    # To add them while doing broadcasting across batch, we need to make it (1, max_len, d_model)
+    positional_encoding = positional_encoding.unsqueeze(dim=0)
+    L = embedded_batch.shape[1]
+    return embedded_batch + positional_encoding[:, :L, :]
 
 # Step 14 - build_padding_mask (not yet solved)
 # TODO: implement
