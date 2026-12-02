@@ -86,8 +86,21 @@ def build_position_index_column(max_len):
     # TODO: build a column vector of position indices from 0 to max_len-1
     return torch.arange(max_len, dtype=torch.float).unsqueeze(dim=1)
 
-# Step 10 - fill_even_indices_with_sin (not yet solved)
-# TODO: implement
+# Step 10 - fill_even_indices_with_sin
+import torch
+
+def fill_even_indices_with_sin(pe, position, div_term):
+    """Fill even feature indices of pe with sin(position * div_term)."""
+    # TODO: write sin(position * div_term) into the even-indexed columns of pe and return it
+    # Position Endoing -> (max_len, d_model)
+    # Position Vector -> (max_len, 1)
+    # div_term -> (d_model // 2)
+    # Now, Pytorch Broadcasting this equation as
+    #  (max_len, 1) * (1, d_model // 2) => (max_len, d_model // 2)
+    # PE (even indices) -> (max_len, d_model // 2)
+    # LHS Shape == RHS Shape
+    pe[:, 0::2] = torch.sin(position * div_term)
+    return pe
 
 # Step 11 - fill_odd_indices_with_cos (not yet solved)
 # TODO: implement
