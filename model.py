@@ -495,8 +495,37 @@ def apply_log_softmax_over_vocab(logits):
     # TODO: Convert decoder logits (B, T, V) into log probabilities over the vocabulary axis.
     return torch.log_softmax(logits, dim=-1)
 
-# Step 51 - run_transformer_forward (not yet solved)
-# TODO: implement
+# Step 51 - run_transformer_forward
+def run_transformer_forward(src_ids, tgt_ids, model_params, num_heads, pad_id):
+    # model_params keys: src_embedding, tgt_embedding, encoder_layers, decoder_layers, output_projection
+    # TODO: embed src with src_embedding and tgt with tgt_embedding, add PE, build masks,
+    #       run encoder/decoder, project to log probs.
+    d_model = model_params['src_embedding'].shape[1]
+    src_embedding = scale_embeddings_by_sqrt_d_model(model_params['src_embedding'], d_model)
+    tgt_embedding = scale_embeddings_by_sqrt_d_model(model_params['tgt_embedding'], d_model)
+
+    src_embed = torch.nn.functional.embedding(src_ids, src_embedding)
+    tgt_embed = torch.nn.functional.embedding(tgt_ids, tgt_embedding)
+
+    src_pos_enc = build_sinusoidal_positional_encoding(src_ids.size(1), d_model)
+    tgt_pos_enc = build_sinusoidal_positional_encoding(tgt_ids.size(1), d_model)
+
+    src_embed = add_positional_encoding_to_embeddings(src_embed, src_pos_enc)
+    tgt_embed = add_positional_encoding_to_embeddings(tgt_embed, tgt_pos_enc)
+
+    src_mask = build_padding_mask(src_ids, pad_id)
+
+    tgt_padding_mask = build_padding_mask(tgt_ids, pad_id)
+    tgt_causal_mask = build_causal_mask(tgt_ids.size(1))
+    tgt_mask = combine_padding_and_causal_masks(tgt_padding_mask, tgt_causal_mask)
+
+    encoder_output = stack_encoder_layers(src_embed, model_params['encoder_layers'], num_heads, src_mask)
+
+    decoder_output = stack_decoder_layers(tgt_embed, encoder_output, model_params['decoder_layers'], num_heads, src_mask, tgt_mask)
+
+    logits = apply_final_output_projection(decoder_output, model_params['output_projection'])
+
+    return apply_log_softmax_over_vocab(logits)
 
 # Step 52 - init_encoder_layer_parameters (not yet solved)
 # TODO: implement
