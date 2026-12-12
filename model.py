@@ -187,7 +187,7 @@ import torch
 def mask_attention_scores_with_neg_inf(scores, mask):
     """Set entries of scores where mask is False to -inf."""
     # TODO: replace blocked positions of scores with negative infinity
-    return scores.masked_fill(~mask, float('-inf'))
+    return scores.masked_fill(~mask, float('-inf')).unsqueeze(1).unsqueeze(2)
 
 # Step 20 - softmax_attention_weights
 import torch
@@ -311,7 +311,7 @@ def assemble_multi_head_attention_forward(query, key, value, w_q, w_k, w_v, w_o,
     context, attention_weights = scaled_dot_product_attention(q_h, k_h, v_h, mask)
 
     # Merge heads + Output Projection
-    output = merge_heads_and_project_output(context, w_o, None)    
+    output = merge_heads_and_project_output(context, w_o, None)
 
     return output
 
@@ -402,8 +402,17 @@ def decoder_layer_masked_self_attention_sublayer(y, w_q, w_k, w_v, w_o, gamma, b
     y = apply_residual_add_and_norm(y, sub_y, gamma, beta)
     return y
 
-# Step 44 - decoder_layer_cross_attention_sublayer (not yet solved)
-# TODO: implement
+# Step 44 - decoder_layer_cross_attention_sublayer
+def decoder_layer_cross_attention_sublayer(y, enc_output, w_q, w_k, w_v, w_o, gamma, beta, num_heads, src_mask):
+    # (B, L_src) -> (B, 1, 1, L_src); a 4D mask is left alone
+    if src_mask is not None and src_mask.dim() == 2:
+        src_mask = src_mask.unsqueeze(1).unsqueeze(2)
+
+    # query from the decoder, key and value from the encoder
+    attn = assemble_multi_head_attention_forward(
+        y, enc_output, enc_output, w_q, w_k, w_v, w_o, num_heads, src_mask
+    )
+    return apply_residual_add_and_norm(y, attn, gamma, beta)
 
 # Step 45 - decoder_layer_feed_forward_sublayer (not yet solved)
 # TODO: implement
