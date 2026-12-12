@@ -409,9 +409,7 @@ def decoder_layer_cross_attention_sublayer(y, enc_output, w_q, w_k, w_v, w_o, ga
         src_mask = src_mask.unsqueeze(1).unsqueeze(2)
 
     # query from the decoder, key and value from the encoder
-    attn = assemble_multi_head_attention_forward(
-        y, enc_output, enc_output, w_q, w_k, w_v, w_o, num_heads, src_mask
-    )
+    attn = assemble_multi_head_attention_forward(y, enc_output, enc_output, w_q, w_k, w_v, w_o, num_heads, src_mask)
     return apply_residual_add_and_norm(y, attn, gamma, beta)
 
 # Step 45 - decoder_layer_feed_forward_sublayer (not yet solved)
