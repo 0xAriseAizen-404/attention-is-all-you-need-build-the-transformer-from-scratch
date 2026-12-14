@@ -527,8 +527,51 @@ def run_transformer_forward(src_ids, tgt_ids, model_params, num_heads, pad_id):
 
     return apply_log_softmax_over_vocab(logits)
 
-# Step 52 - init_encoder_layer_parameters (not yet solved)
-# TODO: implement
+# Step 52 - init_encoder_layer_parameters
+import torch
+import math
+
+def init_encoder_layer_parameters(d_model, num_heads, d_ff):
+    """Return a dict of leaf tensors with requires_grad=True for one encoder layer."""
+    # TODO: allocate w_q, w_k, w_v, w_o, w1, b1, w2, b2, attn_gamma, attn_beta, ffn_gamma, ffn_beta.
+    assert d_model % num_heads == 0
+
+    def init_weight(shape):
+        w = torch.empty(shape)
+        torch.nn.init.xavier_normal_(w)
+        return w.requires_grad_()
+
+    w_q = init_weight((d_model, d_model))
+    w_k = init_weight((d_model, d_model))
+    w_v = init_weight((d_model, d_model))
+    w_o = init_weight((d_model, d_model))
+
+    w1 = init_weight((d_model, d_ff))
+    w2 = init_weight((d_ff, d_model))
+
+    b1 = torch.zeros(d_ff, requires_grad=True)
+    b2 = torch.zeros(d_model, requires_grad=True)
+
+    attn_gamma = torch.ones(d_model, requires_grad=True)
+    attn_beta = torch.zeros(d_model, requires_grad=True)
+
+    ffn_gamma = torch.ones(d_model, requires_grad=True)
+    ffn_beta = torch.zeros(d_model, requires_grad=True)
+
+    return {
+        'w_q': w_q,
+        'w_k': w_k,
+        'w_v': w_v,
+        'w_o': w_o,
+        'w1': w1,
+        'b1': b1,
+        'w2': w2,
+        'b2': b2,
+        'attn_gamma': attn_gamma,
+        'attn_beta': attn_beta,
+        'ffn_gamma': ffn_gamma,
+        'ffn_beta': ffn_beta
+    }
 
 # Step 53 - init_decoder_layer_parameters (not yet solved)
 # TODO: implement
