@@ -573,8 +573,63 @@ def init_encoder_layer_parameters(d_model, num_heads, d_ff):
         'ffn_beta': ffn_beta
     }
 
-# Step 53 - init_decoder_layer_parameters (not yet solved)
-# TODO: implement
+# Step 53 - init_decoder_layer_parameters
+import torch
+
+def init_decoder_layer_parameters(d_model, num_heads, d_ff):
+    # TODO: return a dict of requires_grad tensors for one decoder layer
+    assert d_model % num_heads == 0
+
+    def init_weight(shape):
+        w = torch.empty(shape)
+        torch.nn.init.xavier_normal_(w)
+        return w.requires_grad_()
+    
+    w_q_self = init_weight((d_model, d_model))
+    w_k_self = init_weight((d_model, d_model))
+    w_v_self = init_weight((d_model, d_model))
+    w_o_self = init_weight((d_model, d_model))
+    
+    w_q_cross = init_weight((d_model, d_model))
+    w_k_cross = init_weight((d_model, d_model))
+    w_v_cross = init_weight((d_model, d_model))
+    w_o_cross = init_weight((d_model, d_model))
+
+    w1 = init_weight((d_model, d_ff))
+    b1 = torch.zeros(d_ff, requires_grad=True)
+
+    w2 = init_weight((d_ff, d_model))
+    b2 = torch.zeros(d_model, requires_grad=True)
+
+    self_gamma = torch.ones(d_model, requires_grad=True)
+    self_beta = torch.zeros(d_model, requires_grad=True)
+
+    cross_gamma = torch.ones(d_model, requires_grad=True)
+    cross_beta = torch.zeros(d_model, requires_grad=True)
+
+    ffn_gamma = torch.ones(d_model, requires_grad=True)
+    ffn_beta = torch.zeros(d_model, requires_grad=True)
+
+    return {
+        'w_q_self': w_q_self,
+        'w_k_self': w_k_self,
+        'w_v_self': w_v_self,
+        'w_o_self': w_o_self,
+        'w_q_cross': w_q_cross,
+        'w_k_cross': w_k_cross,
+        'w_v_cross': w_v_cross,
+        'w_o_cross': w_o_cross,
+        'w1': w1,
+        'b1': b1,
+        'w2': w2,
+        'b2': b2,
+        'self_gamma': self_gamma,
+        'self_beta': self_beta,
+        'cross_gamma': cross_gamma,
+        'cross_beta': cross_beta,
+        'ffn_gamma': ffn_gamma,
+        'ffn_beta': ffn_beta,
+    }
 
 # Step 54 - init_embedding_and_projection_parameters (not yet solved)
 # TODO: implement
