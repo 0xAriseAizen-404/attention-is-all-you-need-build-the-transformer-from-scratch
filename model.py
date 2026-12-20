@@ -745,8 +745,13 @@ def zero_pad_column_and_pad_token_rows(smoothed_distribution, gold_token_ids, pa
     result[gold_token_ids == pad_id] = 0.0
     return result
 
-# Step 61 - compute_label_smoothed_kl_loss (not yet solved)
-# TODO: implement
+# Step 61 - compute_label_smoothed_kl_loss
+import torch
+
+def compute_label_smoothed_kl_loss(log_probabilities, smoothed_distribution):
+    loss = -torch.sum(log_probabilities * smoothed_distribution)
+    # Adding +0.0 converts -0.0 to +0.0 (IEEE 754) without changing any other value.
+    return loss + 0.0
 
 # Step 62 - average_loss_over_non_pad_tokens (not yet solved)
 # TODO: implement
